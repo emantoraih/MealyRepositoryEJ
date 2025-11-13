@@ -44,7 +44,7 @@ const cuisineOptions = [
   'Mexican',
   'Japanese',
   'Middle Eastern',
-  'Cosmopolitan European',
+  'Continental European',
 ];
 
 const signupReasons = [
