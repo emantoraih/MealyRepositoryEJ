@@ -52,8 +52,8 @@ export default function Login() {
         console.log('No profile found, redirecting to preferences');
         navigate('/preferences');
       } else {
-        console.log('Profile found, redirecting to home');
-        navigate('/');
+        console.log('Profile found, redirecting to dashboard');
+        navigate('/dashboard');
       }
     } catch (err) {
       console.error('Unexpected login error:', err);
