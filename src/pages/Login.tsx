@@ -50,7 +50,7 @@ export default function Login() {
 
       if (!profileData) {
         console.log('No profile found, redirecting to preferences');
-        navigate('/preferences');
+        navigate('/dashboard');
       } else {
         console.log('Profile found, redirecting to dashboard');
         navigate('/dashboard');
