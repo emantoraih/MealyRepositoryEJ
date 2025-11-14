@@ -1,8 +1,10 @@
 import { useState, FormEvent, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
+import PrivateNav from '../components/PrivateNav';
 import CountryAutocomplete from '../components/CountryAutocomplete';
 import TokenInput from '../components/TokenInput';
+import Chip from '../components/Chip';
 
 interface PreferencesFormData {
   country: string;
@@ -10,6 +12,9 @@ interface PreferencesFormData {
   allergies: string[];
   cuisinePreferences: string[];
   signupReason: string;
+  notificationMethod: string;
+  notificationTimes: string[];
+  additionalReason: string;
 }
 
 const dietOptions = [
@@ -60,6 +65,9 @@ export default function Preferences() {
     allergies: [],
     cuisinePreferences: [],
     signupReason: '',
+    notificationMethod: '',
+    notificationTimes: [],
+    additionalReason: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,6 +127,10 @@ export default function Preferences() {
           p_cuisine_preferences:
             formData.cuisinePreferences.length > 0 ? formData.cuisinePreferences : [],
           p_signup_reason: formData.signupReason || null,
+          p_notification_method: formData.notificationMethod || null,
+          p_notification_times:
+            formData.notificationTimes.length > 0 ? formData.notificationTimes : [],
+          p_additional_reason: formData.additionalReason || null,
         }
       );
 
@@ -145,7 +157,9 @@ export default function Preferences() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-gray-50">
+      <PrivateNav />
+      <div className="flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-2xl px-4">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Tell us about yourself</h1>
@@ -285,6 +299,82 @@ export default function Preferences() {
                     ))}
                   </div>
                 </div>
+
+                <div className="border-t border-gray-200 pt-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Additional reason (optional)
+                  </label>
+                  <textarea
+                    value={formData.additionalReason}
+                    onChange={(e) => updateFormData('additionalReason', e.target.value)}
+                    rows={3}
+                    placeholder="Tell us more about why you're joining Mealy..."
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-[var(--accent)] focus:border-[var(--accent)] resize-none"
+                  />
+                </div>
+
+                <div className="border-t border-gray-200 pt-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Notification method
+                  </label>
+                  <div className="space-y-3">
+                    {['Email', 'Push', 'None'].map((method) => (
+                      <label
+                        key={method}
+                        className={`flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all ${
+                          formData.notificationMethod === method.toLowerCase()
+                            ? 'border-[var(--accent)] bg-blue-50'
+                            : 'border-gray-200 hover:border-gray-300'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="notificationMethod"
+                          value={method.toLowerCase()}
+                          checked={formData.notificationMethod === method.toLowerCase()}
+                          onChange={(e) => updateFormData('notificationMethod', e.target.value)}
+                          className="w-4 h-4 text-[var(--accent)] focus:ring-[var(--accent)]"
+                        />
+                        <span className="ml-3 text-gray-900 font-medium">{method}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border-t border-gray-200 pt-6">
+                  <label className="block text-sm font-medium text-gray-700 mb-3">
+                    Notification times
+                  </label>
+                  <p className="text-sm text-gray-500 mb-3">Select when you'd like to receive reminders</p>
+                  <div className="flex flex-wrap gap-3">
+                    {[
+                      { label: 'Morning (8 AM)', value: '08:00' },
+                      { label: 'Noon (12 PM)', value: '12:00' },
+                      { label: 'Evening (6 PM)', value: '18:00' },
+                      { label: 'Night (9 PM)', value: '21:00' },
+                    ].map((time) => (
+                      <Chip
+                        key={time.value}
+                        label={time.label}
+                        selected={formData.notificationTimes.includes(time.value)}
+                        onToggle={() => {
+                          if (formData.notificationTimes.includes(time.value)) {
+                            updateFormData(
+                              'notificationTimes',
+                              formData.notificationTimes.filter((t) => t !== time.value)
+                            );
+                          } else {
+                            updateFormData('notificationTimes', [
+                              ...formData.notificationTimes,
+                              time.value,
+                            ]);
+                          }
+                        }}
+                        removable
+                      />
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -307,6 +397,7 @@ export default function Preferences() {
             </div>
           </form>
         </div>
+      </div>
       </div>
     </div>
   );

@@ -6,9 +6,16 @@ import Footer from './components/Footer';
 import Home from './pages/Home';
 import Signup from './pages/Signup';
 import Login from './pages/Login';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import Waitlist from './pages/Waitlist';
 import Preferences from './pages/Preferences';
 import Dashboard from './pages/Dashboard';
+import Inventory from './pages/Inventory';
+import CaptureIntro from './pages/CaptureIntro';
+import Capture from './pages/Capture';
+import Cooking from './pages/Cooking';
+import MealPlanning from './pages/MealPlanning';
 
 function App() {
   const [isInitialized, setIsInitialized] = useState(false);
@@ -72,9 +79,16 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/waitlist" element={<Waitlist />} />
           <Route path="/preferences" element={<Preferences />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/inventory" element={<Inventory />} />
+          <Route path="/capture-intro" element={<CaptureIntro />} />
+          <Route path="/capture" element={<Capture />} />
+          <Route path="/cooking" element={<Cooking />} />
+          <Route path="/meal-planning" element={<MealPlanning />} />
         </Routes>
         <Footer />
       </div>
