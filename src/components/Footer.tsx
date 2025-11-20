@@ -125,10 +125,7 @@ export default function Footer() {
           url: currentUrl,
         });
       } catch (err) {
-        // User cancelled or error occurred
-        if (err instanceof Error && err.name !== 'AbortError') {
-          console.log('Share cancelled or failed');
-        }
+        // User cancelled or error occurred - silently handle
       }
     } else {
       // Fallback: Copy to clipboard

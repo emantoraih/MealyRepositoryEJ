@@ -43,10 +43,6 @@ function App() {
         
         if (error) {
           console.error('Error getting session:', error);
-        } else if (session) {
-          console.log('Session found on app load:', session.user.email);
-        } else {
-          console.log('No active session on app load');
         }
         
         if (isMounted) {
@@ -67,17 +63,7 @@ function App() {
     
     try {
       const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange((event, session) => {
-        console.log('Auth state changed:', event, session?.user?.email);
-
-        if (event === 'SIGNED_IN') {
-          console.log('User signed in:', session?.user?.email);
-        } else if (event === 'SIGNED_OUT') {
-          console.log('User signed out');
-        } else if (event === 'TOKEN_REFRESHED') {
-          console.log('Token refreshed for user:', session?.user?.email);
-        } else if (event === 'USER_UPDATED') {
-          console.log('User updated:', session?.user?.email);
-        }
+        // Auth state changes are handled by the app routing logic
       });
       subscription = authSubscription;
     } catch (err) {

@@ -57,9 +57,8 @@ export default function Contact() {
         ]);
 
       if (error) {
-        // If table doesn't exist, just log and show success message
+        // If table doesn't exist, just continue (this is OK for demo)
         // In production, you'd want to use a proper email service or API
-        console.log('Could not save to database (this is OK for demo):', error.message);
       }
 
       // Show success message
