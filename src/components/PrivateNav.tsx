@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
-import { Menu, X, LogOut, LayoutDashboard, Package, Mic, ChefHat, Calendar, Settings } from 'lucide-react';
+import { Menu, X, LogOut, LayoutDashboard, Package, ChefHat, Calendar, Settings, ShoppingCart } from 'lucide-react';
 
 export default function PrivateNav() {
   const [isOpen, setIsOpen] = useState(false);
@@ -16,10 +16,10 @@ export default function PrivateNav() {
   const navItems = [
     { path: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { path: '/inventory', label: 'Inventory', icon: Package },
-    { path: '/capture', label: 'Capture', icon: Mic },
-    { path: '/cooking', label: 'Cooking', icon: ChefHat },
-    { path: '/meal-planning', label: 'Meal Planning', icon: Calendar },
     { path: '/preferences', label: 'Preferences', icon: Settings },
+    { path: '/meal-planning', label: 'Meal Planning', icon: Calendar },
+    { path: '/cooking', label: 'Cooking', icon: ChefHat },
+    { path: '/shopping', label: 'Shopping', icon: ShoppingCart },
   ];
 
   const isActive = (path: string) => location.pathname === path;
