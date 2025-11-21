@@ -346,7 +346,7 @@ export default function HouseholdMemberModal({
               Dislikes / Won't Eat
             </label>
             <p className="text-sm text-gray-500 mb-2">
-              Add any foods they don't like - no limit!
+              Add any foods they don't like (separate with commas) - no limit!
             </p>
             <TokenInput
               tokens={formData.dislikes || []}
@@ -354,7 +354,7 @@ export default function HouseholdMemberModal({
                 setFormData({ ...formData, dislikes })
               }
               label=""
-              placeholder="e.g., mushrooms, Brussels sprouts..."
+              placeholder="e.g., eggs, fish, mushrooms, Brussels sprouts..."
             />
           </div>
 
@@ -364,7 +364,7 @@ export default function HouseholdMemberModal({
               Favorites / Loves
             </label>
             <p className="text-sm text-gray-500 mb-2">
-              Add their favorite foods - we'll learn more over time!
+              Add their favorite foods (separate with commas) - we'll learn more over time!
             </p>
             <TokenInput
               tokens={formData.favorites || []}
