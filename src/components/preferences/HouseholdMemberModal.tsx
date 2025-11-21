@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Modal from '../Modal';
 import TokenInput from '../TokenInput';
 import type { HouseholdMember } from '../../lib/preferences/scoring';
@@ -86,10 +86,34 @@ export default function HouseholdMemberModal({
     }
   );
 
-  // Initialize diet_types from legacy diet_type if needed
-  if (member && member.diet_type && !member.diet_types) {
-    formData.diet_types = [member.diet_type];
-  }
+  // Migrate from legacy diet_type to diet_types array when member is loaded
+  useEffect(() => {
+    if (member) {
+      const initialData: HouseholdMember = {
+        ...member,
+        diet_types: member.diet_types || (member.diet_type ? [member.diet_type] : []),
+      };
+      setFormData(initialData);
+    } else {
+      // Reset form for new member
+      setFormData({
+        name: '',
+        type: 'adult',
+        diet_type: undefined,
+        diet_types: [],
+        diet_other: '',
+        allergies: [],
+        allergies_other: '',
+        dislikes: [],
+        favorites: [],
+        spice_tolerance: 'medium',
+        is_picky_eater: false,
+        texture_sensitivities: [],
+        health_conditions: [],
+        notes: '',
+      });
+    }
+  }, [member]);
 
   const handleDietToggle = (dietValue: string) => {
     const currentDiets = formData.diet_types || [];
