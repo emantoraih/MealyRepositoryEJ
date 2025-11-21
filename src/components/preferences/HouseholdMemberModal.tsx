@@ -71,7 +71,8 @@ export default function HouseholdMemberModal({
     member || {
       name: '',
       type: 'adult',
-      diet_type: undefined,
+      diet_type: undefined, // Legacy support
+      diet_types: [], // Multiple diet types
       diet_other: '',
       allergies: [],
       allergies_other: '',
@@ -84,6 +85,63 @@ export default function HouseholdMemberModal({
       notes: '',
     }
   );
+
+  // Initialize diet_types from legacy diet_type if needed
+  if (member && member.diet_type && !member.diet_types) {
+    formData.diet_types = [member.diet_type];
+  }
+
+  const handleDietToggle = (dietValue: string) => {
+    const currentDiets = formData.diet_types || [];
+    const isSelected = currentDiets.includes(dietValue);
+
+    if (dietValue === 'others') {
+      // Toggle "Others" option
+      if (isSelected) {
+        setFormData({
+          ...formData,
+          diet_types: currentDiets.filter(d => d !== 'others'),
+          diet_other: '',
+        });
+      } else {
+        setFormData({
+          ...formData,
+          diet_types: [...currentDiets, 'others'],
+        });
+      }
+    } else if (dietValue === 'no-restrictions') {
+      // "No Restrictions" clears all other selections
+      if (isSelected) {
+        setFormData({
+          ...formData,
+          diet_types: [],
+          diet_other: '',
+        });
+      } else {
+        setFormData({
+          ...formData,
+          diet_types: ['no-restrictions'],
+          diet_other: '',
+        });
+      }
+    } else {
+      // Remove "no-restrictions" if selecting other diets
+      let updatedDiets = currentDiets.filter(d => d !== 'no-restrictions');
+      
+      if (isSelected) {
+        // Deselect this diet
+        updatedDiets = updatedDiets.filter(d => d !== dietValue);
+      } else {
+        // Select this diet
+        updatedDiets = [...updatedDiets, dietValue];
+      }
+      
+      setFormData({
+        ...formData,
+        diet_types: updatedDiets,
+      });
+    }
+  };
 
   const handleSave = () => {
     if (!formData.name.trim()) {
@@ -151,46 +209,40 @@ export default function HouseholdMemberModal({
           {/* Dietary Preferences */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Diet Type (Optional) <span className="text-gray-500 text-xs">(Select one)</span>
+              Diet Type (Optional) <span className="text-gray-500 text-xs">(Select all that apply)</span>
             </label>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-              {dietOptions.map((option) => (
-                <button
-                  key={option.value}
-                  type="button"
-                  onClick={() => {
-                    if (option.value === 'others') {
-                      // If "Others" is selected, keep it selected and show text input
-                      setFormData({ ...formData, diet_type: 'others' });
-                    } else if (option.value === 'no-restrictions') {
-                      // Clear "others" text if no-restrictions selected
-                      setFormData({ ...formData, diet_type: 'no-restrictions', diet_other: '' });
-                    } else {
-                      // Clear "others" text if different option selected
-                      setFormData({ ...formData, diet_type: option.value, diet_other: '' });
-                    }
-                  }}
-                  className={`
-                    p-4 rounded-lg border-2 transition-all text-left
-                    ${formData.diet_type === option.value
-                      ? 'border-green-500 bg-green-50'
-                      : 'border-gray-200 hover:border-gray-300'
-                    }
-                  `}
-                >
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-2xl">{option.icon}</span>
-                    {formData.diet_type === option.value && (
-                      <span className="text-green-600 font-bold">✓</span>
-                    )}
-                  </div>
-                  <div className="text-sm font-medium">{option.label}</div>
-                </button>
-              ))}
+              {dietOptions.map((option) => {
+                const currentDiets = formData.diet_types || [];
+                const isSelected = currentDiets.includes(option.value);
+                
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    onClick={() => handleDietToggle(option.value)}
+                    className={`
+                      p-4 rounded-lg border-2 transition-all text-left
+                      ${isSelected
+                        ? 'border-green-500 bg-green-50'
+                        : 'border-gray-200 hover:border-gray-300'
+                      }
+                    `}
+                  >
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-2xl">{option.icon}</span>
+                      {isSelected && (
+                        <span className="text-green-600 font-bold">✓</span>
+                      )}
+                    </div>
+                    <div className="text-sm font-medium">{option.label}</div>
+                  </button>
+                );
+              })}
             </div>
             
             {/* Show "Others" text input when "Others" diet is selected */}
-            {formData.diet_type === 'others' && (
+            {(formData.diet_types || []).includes('others') && (
               <div className="mt-4">
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Please specify other dietary requirements
