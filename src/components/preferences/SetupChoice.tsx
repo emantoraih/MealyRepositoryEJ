@@ -75,7 +75,7 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
           }}
           disabled={!quickCompleted}
           className={`
-            group relative p-8 border-2 rounded-2xl transition-all duration-300 text-left w-full overflow-hidden
+            group relative p-8 border-2 rounded-2xl transition-all duration-300 text-left w-full overflow-visible
             ${quickCompleted
               ? 'bg-gradient-to-br from-white via-blue-50 to-purple-50 border-blue-300 hover:border-blue-500 hover:shadow-2xl hover:shadow-blue-200/50 hover:scale-105 cursor-pointer'
               : 'bg-gradient-to-br from-gray-100 to-gray-200 border-gray-300 cursor-not-allowed opacity-60'
@@ -86,15 +86,15 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
         >
           {/* Animated background effect for unlocked state */}
           {quickCompleted && (
-            <div className="absolute inset-0 bg-gradient-to-r from-blue-100/0 to-purple-100/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+            <div className="absolute inset-0 bg-gradient-to-r from-blue-100/0 to-purple-100/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-2xl"></div>
           )}
           
           {quickCompleted ? (
-            <div className="absolute -top-3 -right-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-lg animate-pulse whitespace-nowrap">
+            <div className="absolute -top-2.5 -right-2.5 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold shadow-lg animate-pulse whitespace-nowrap z-20">
               Recommended
             </div>
           ) : (
-            <div className="absolute -top-3 -right-3 bg-gray-400 text-white px-4 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
+            <div className="absolute -top-2.5 -right-2.5 bg-gray-400 text-white px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap z-20">
               Locked
             </div>
           )}
