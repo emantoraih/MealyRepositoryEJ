@@ -3,9 +3,10 @@ import Modal from '../Modal';
 interface SetupChoiceProps {
   isOpen: boolean;
   onSelect: (type: 'quick' | 'detailed') => void;
+  quickCompleted?: boolean;
 }
 
-export default function SetupChoice({ isOpen, onSelect }: SetupChoiceProps) {
+export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }: SetupChoiceProps) {
   if (!isOpen) return null;
 
   return (
@@ -52,20 +53,47 @@ export default function SetupChoice({ isOpen, onSelect }: SetupChoiceProps) {
         
         {/* Detailed Setup Card */}
         <button
-          onClick={() => onSelect('detailed')}
-          className="group relative p-8 border-2 border-green-500 bg-green-50 rounded-2xl hover:shadow-xl transition-all text-left cursor-pointer w-full"
+          onClick={() => {
+            if (!quickCompleted) {
+              // If Quick not completed, force Quick setup first
+              onSelect('quick');
+            } else {
+              onSelect('detailed');
+            }
+          }}
+          disabled={!quickCompleted}
+          className={`
+            group relative p-8 border-2 rounded-2xl transition-all text-left w-full
+            ${quickCompleted
+              ? 'border-green-500 bg-green-50 hover:shadow-xl cursor-pointer'
+              : 'border-gray-300 bg-gray-100 cursor-not-allowed opacity-60'
+            }
+          `}
           type="button"
+          title={!quickCompleted ? 'Complete Quick Setup first' : ''}
         >
-          <div className="absolute -top-3 -right-3 bg-green-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
-            Recommended
-          </div>
+          {quickCompleted ? (
+            <div className="absolute -top-3 -right-3 bg-green-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
+              Recommended
+            </div>
+          ) : (
+            <div className="absolute -top-3 -right-3 bg-gray-400 text-white px-4 py-1 rounded-full text-sm font-semibold">
+              Locked
+            </div>
+          )}
           
           <div className="text-5xl mb-4">🎯</div>
           <h3 className="text-2xl font-bold mb-2">Detailed Setup</h3>
-          <div className="text-green-600 font-semibold mb-4">~5 minutes</div>
+          {quickCompleted ? (
+            <div className="text-green-600 font-semibold mb-4">~5 minutes</div>
+          ) : (
+            <div className="text-gray-500 font-semibold mb-4">Complete Quick Setup first</div>
+          )}
           
           <div className="text-left space-y-2 mb-6">
-            <p className="text-gray-700 font-medium">Everything above, plus:</p>
+            <p className="text-gray-700 font-medium">
+              {quickCompleted ? 'Everything above, plus:' : 'Additional details (available after Quick Setup):'}
+            </p>
             <ul className="space-y-1 text-gray-600">
               <li className="flex items-center gap-2">
                 <span className="text-green-500">✓</span> Household members

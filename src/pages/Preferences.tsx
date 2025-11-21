@@ -46,6 +46,7 @@ type PreferencesAction =
   | { type: 'SET_ACTIVE_SECTION'; section: string | null }
   | { type: 'COMPLETE_SECTION'; section: string }
   | { type: 'SET_SETUP_TYPE'; setupType: 'quick' | 'detailed' }
+  | { type: 'SHOW_SETUP_CHOICE' }
   | { type: 'HIDE_SETUP_CHOICE' }
   | { type: 'SET_SAVED'; timestamp: Date }
   | { type: 'SET_SAVING'; isSaving: boolean }
@@ -97,6 +98,8 @@ function preferencesReducer(
       };
     case 'SET_SETUP_TYPE':
       return { ...state, setupType: action.setupType, showSetupChoice: false };
+    case 'SHOW_SETUP_CHOICE':
+      return { ...state, showSetupChoice: true };
     case 'HIDE_SETUP_CHOICE':
       return { ...state, showSetupChoice: false };
     case 'SET_SAVED':
@@ -363,7 +366,28 @@ export default function Preferences() {
   };
 
   const handleSetupSelect = (type: 'quick' | 'detailed') => {
+    // Check if Quick setup needs to be completed first
+    if (type === 'detailed') {
+      const quickSections = ['basic', 'preferences', 'notifications'];
+      const quickCompleted = quickSections.every(section => 
+        state.completedSections.includes(section)
+      );
+      
+      if (!quickCompleted) {
+        setToast({ 
+          message: 'Please complete Quick Setup first before selecting Detailed Setup', 
+          type: 'error' 
+        });
+        // Automatically switch to quick setup instead
+        dispatch({ type: 'SET_SETUP_TYPE', setupType: 'quick' });
+        return;
+      }
+    }
     dispatch({ type: 'SET_SETUP_TYPE', setupType: type });
+  };
+
+  const handleShowSetupChoice = () => {
+    dispatch({ type: 'SHOW_SETUP_CHOICE' });
   };
 
   const handleHouseholdAdd = (member: HouseholdMember) => {
@@ -458,12 +482,22 @@ export default function Preferences() {
     { id: 'notifications', title: 'Notifications', icon: '🔔', required: false },
   ];
 
+  // Check if Quick setup is completed
+  const quickSections = ['basic', 'preferences', 'notifications'];
+  const isQuickCompleted = quickSections.every(section => 
+    state.completedSections.includes(section)
+  );
+
   // Show setup choice modal first
   if (state.showSetupChoice) {
     return (
       <div className="min-h-screen bg-gray-50">
         <PrivateNav />
-        <SetupChoice isOpen={true} onSelect={handleSetupSelect} />
+        <SetupChoice 
+          isOpen={true} 
+          onSelect={handleSetupSelect} 
+          quickCompleted={isQuickCompleted}
+        />
       </div>
     );
   }
@@ -568,7 +602,17 @@ export default function Preferences() {
               </div>
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex gap-3 flex-wrap">
+              {/* Show "Add More Details" button if Quick setup is completed */}
+              {state.setupType === 'quick' && isQuickCompleted && (
+                <button
+                  onClick={handleShowSetupChoice}
+                  disabled={loading}
+                  className="px-6 py-3 border-2 border-blue-500 text-blue-600 rounded-lg font-medium hover:bg-blue-50 transition-colors"
+                >
+                  + Add More Details
+                </button>
+              )}
               <button
                 onClick={handleSkip}
                 disabled={loading}
