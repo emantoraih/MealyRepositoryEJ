@@ -168,6 +168,7 @@ const dietOptions = [
 ];
 
 const commonAllergens = [
+  'None',
   'Peanuts',
   'Tree Nuts',
   'Shellfish',
