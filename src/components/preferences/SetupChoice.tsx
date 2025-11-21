@@ -38,17 +38,21 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
             <div className="text-left space-y-2 mb-6">
               <p className="text-gray-700 font-semibold">Includes:</p>
               <ul className="space-y-1.5 text-gray-600">
-                <li className="flex items-center gap-2">
-                  <span className="text-green-500 font-bold">✓</span> Essential info (location, diet, allergies)
+                <li className="flex items-start gap-2">
+                  <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✓</span> 
+                  <span className="flex-1">Essential info (location, diet, allergies)</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-green-500 font-bold">✓</span> Cuisine preferences
+                <li className="flex items-start gap-2">
+                  <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✓</span> 
+                  <span className="flex-1">Cuisine preferences</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-green-500 font-bold">✓</span> Why joining Mealy
+                <li className="flex items-start gap-2">
+                  <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✓</span> 
+                  <span className="flex-1">Why joining Mealy</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className="text-green-500 font-bold">✓</span> Notification settings
+                <li className="flex items-start gap-2">
+                  <span className="text-green-500 font-bold flex-shrink-0 mt-0.5">✓</span> 
+                  <span className="flex-1">Notification settings</span>
                 </li>
               </ul>
             </div>
@@ -111,14 +115,17 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
                 {quickCompleted ? 'Additional details (after Quick Setup):' : 'Additional details (available after Quick Setup):'}
               </p>
               <ul className={`space-y-1.5 ${quickCompleted ? 'text-gray-600' : 'text-gray-500'}`}>
-                <li className="flex items-center gap-2">
-                  <span className={`font-bold ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> Household members
+                <li className="flex items-start gap-2">
+                  <span className={`font-bold flex-shrink-0 mt-0.5 ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> 
+                  <span className="flex-1">Household members</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className={`font-bold ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> Time & budget preferences
+                <li className="flex items-start gap-2">
+                  <span className={`font-bold flex-shrink-0 mt-0.5 ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> 
+                  <span className="flex-1">Time & budget preferences</span>
                 </li>
-                <li className="flex items-center gap-2">
-                  <span className={`font-bold ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> Kitchen equipment
+                <li className="flex items-start gap-2">
+                  <span className={`font-bold flex-shrink-0 mt-0.5 ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> 
+                  <span className="flex-1">Kitchen equipment</span>
                 </li>
               </ul>
             </div>
