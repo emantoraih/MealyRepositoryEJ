@@ -112,7 +112,7 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
               </p>
               <ul className={`space-y-1.5 ${quickCompleted ? 'text-gray-600' : 'text-gray-500'}`}>
                 <li className="flex items-center gap-2">
-                  <span className={`font-bold ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> Household members (with health conditions)
+                  <span className={`font-bold ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> Household members
                 </li>
                 <li className="flex items-center gap-2">
                   <span className={`font-bold ${quickCompleted ? 'text-green-500' : 'text-gray-400'}`}>✓</span> Time & budget preferences
