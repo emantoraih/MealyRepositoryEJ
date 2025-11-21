@@ -24,7 +24,8 @@ export interface HouseholdMember {
   id?: string;
   name: string;
   type: 'adult' | 'child' | 'teen';
-  diet_type?: string;
+  diet_type?: string; // Legacy: single diet type (kept for backward compatibility)
+  diet_types?: string[]; // New: multiple diet types (array)
   diet_other?: string; // Custom diet requirements
   allergies?: string[];
   allergies_other?: string; // Custom allergies text
