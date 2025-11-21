@@ -17,6 +17,7 @@ export interface UserPreferences {
   kitchen_equipment?: string[];
   notification_method?: string;
   notification_times?: string[];
+  phone_number?: string;
 }
 
 export interface HouseholdMember {
