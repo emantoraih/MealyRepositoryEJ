@@ -113,6 +113,7 @@ function preferencesReducer(
         ...state,
         formData: action.draft.formData,
         householdMembers: action.draft.householdMembers || [],
+        setupType: action.draft.setupType || state.setupType,
         hasUnsavedChanges: false,
       };
     default:
@@ -271,8 +272,8 @@ export default function Preferences() {
 
   // Auto-save debounced function
   const autoSave = useCallback(
-    debounce((formData: UserPreferences, householdMembers: HouseholdMember[]) => {
-      saveDraftToLocalStorage(formData, householdMembers);
+    debounce((formData: UserPreferences, householdMembers: HouseholdMember[], setupType: 'quick' | 'detailed' | null) => {
+      saveDraftToLocalStorage(formData, householdMembers, setupType);
       dispatch({ type: 'SET_SAVED', timestamp: new Date() });
       // Show subtle save indicator (optional)
     }, 2000),
@@ -282,29 +283,40 @@ export default function Preferences() {
   // Auto-save effect
   useEffect(() => {
     if (state.hasUnsavedChanges && !state.showSetupChoice) {
-      autoSave(state.formData, state.householdMembers);
+      autoSave(state.formData, state.householdMembers, state.setupType);
     }
     return () => {
       if (autoSave.cancel) autoSave.cancel();
     };
-  }, [state.formData, state.householdMembers, state.hasUnsavedChanges, state.showSetupChoice, autoSave]);
+  }, [state.formData, state.householdMembers, state.hasUnsavedChanges, state.showSetupChoice, state.setupType, autoSave]);
 
   // Load draft on mount
   useEffect(() => {
     const draft = loadDraftFromLocalStorage();
-    if (draft && !state.setupType) {
+    if (draft) {
       const hoursSince = (Date.now() - draft.timestamp) / (1000 * 60 * 60);
       if (hoursSince < 72) {
         // 3 days
-        const shouldResume = window.confirm(
-          `We found your draft from ${formatRelativeTime(draft.timestamp)}. Continue where you left off?`
-        );
-        if (shouldResume) {
+        // If setupType exists in draft, restore it and hide modal
+        if (draft.setupType) {
+          dispatch({ type: 'SET_SETUP_TYPE', setupType: draft.setupType });
           dispatch({ type: 'LOAD_DRAFT', draft });
           dispatch({ type: 'HIDE_SETUP_CHOICE' });
         } else {
-          clearDraft();
+          // No setup type selected yet, ask if they want to resume
+          const shouldResume = window.confirm(
+            `We found your draft from ${formatRelativeTime(draft.timestamp)}. Continue where you left off?`
+          );
+          if (shouldResume) {
+            dispatch({ type: 'LOAD_DRAFT', draft });
+            dispatch({ type: 'HIDE_SETUP_CHOICE' });
+          } else {
+            clearDraft();
+          }
         }
+      } else {
+        // Draft expired, clear it
+        clearDraft();
       }
     }
   }, []);

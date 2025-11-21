@@ -6,6 +6,7 @@
 export interface PreferencesDraft {
   formData: any;
   householdMembers: any[];
+  setupType?: 'quick' | 'detailed' | null;
   timestamp: number;
   version: string;
 }
@@ -18,12 +19,14 @@ const REMINDER_KEY = 'preferences-reminder';
  */
 export function saveDraftToLocalStorage(
   formData: any,
-  householdMembers: any[] = []
+  householdMembers: any[] = [],
+  setupType?: 'quick' | 'detailed' | null
 ): void {
   try {
     const draft: PreferencesDraft = {
       formData,
       householdMembers,
+      setupType,
       timestamp: Date.now(),
       version: '1.0',
     };
