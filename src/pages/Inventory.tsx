@@ -559,7 +559,10 @@ export default function Inventory() {
       .maybeSingle();
 
     if (!userData) {
-      navigate('/preferences');
+      // If user doesn't have a profile yet, redirect to dashboard
+      // Dashboard will handle the signup flow properly
+      console.warn('No mealy_users profile found, redirecting to dashboard');
+      navigate('/dashboard');
       return;
     }
 
