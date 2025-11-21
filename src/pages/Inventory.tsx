@@ -552,17 +552,28 @@ export default function Inventory() {
       return;
     }
 
-    const { data: userData } = await supabase
+    const { data: userData, error: userError } = await supabase
       .from('mealy_users')
       .select('id')
       .eq('auth_user_id', session.user.id)
       .maybeSingle();
 
+    if (userError) {
+      console.error('Error loading user profile:', userError);
+      setToast({ message: 'Error loading user profile', type: 'error' });
+      setLoading(false);
+      return;
+    }
+
     if (!userData) {
-      // If user doesn't have a profile yet, redirect to dashboard
-      // Dashboard will handle the signup flow properly
-      console.warn('No mealy_users profile found, redirecting to dashboard');
-      navigate('/dashboard');
+      // If user doesn't have a profile, try to create one or show error
+      console.warn('No mealy_users profile found for authenticated user');
+      setToast({ 
+        message: 'User profile not found. Please complete your profile setup.', 
+        type: 'error' 
+      });
+      // Don't redirect - let user stay on page but show error
+      setLoading(false);
       return;
     }
 
