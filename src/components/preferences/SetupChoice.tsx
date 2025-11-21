@@ -90,11 +90,11 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
           )}
           
           {quickCompleted ? (
-            <div className="absolute -top-3 -right-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-lg animate-pulse">
+            <div className="absolute -top-3 -right-3 bg-gradient-to-r from-green-500 to-emerald-500 text-white px-4 py-1 rounded-full text-sm font-semibold shadow-lg animate-pulse whitespace-nowrap">
               Recommended
             </div>
           ) : (
-            <div className="absolute -top-3 -right-3 bg-gray-400 text-white px-4 py-1 rounded-full text-sm font-semibold">
+            <div className="absolute -top-3 -right-3 bg-gray-400 text-white px-4 py-1 rounded-full text-sm font-semibold whitespace-nowrap">
               Locked
             </div>
           )}
