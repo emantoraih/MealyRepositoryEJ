@@ -539,16 +539,33 @@ export default function Preferences() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Header with Progress */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            {state.setupType === 'detailed' 
-              ? 'Complete Your Profile Setup'
-              : 'Tell us about yourself'}
-          </h1>
-          <p className="text-lg text-gray-600">
-            {state.setupType === 'detailed'
-              ? 'Add additional details to unlock premium features and get better recommendations'
-              : 'Help us personalize your Mealy experience'}
-          </p>
+          <div className="flex items-start justify-between">
+            <div>
+              <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                {state.setupType === 'detailed' 
+                  ? 'Complete Your Profile Setup'
+                  : 'Tell us about yourself'}
+              </h1>
+              <p className="text-lg text-gray-600">
+                {state.setupType === 'detailed'
+                  ? 'Add additional details to unlock premium features and get better recommendations'
+                  : 'Help us personalize your Mealy experience'}
+              </p>
+            </div>
+            {/* Back to Setup Choice button - only show if setupType is set */}
+            {state.setupType && (
+              <button
+                onClick={handleShowSetupChoice}
+                className="px-4 py-2 text-sm text-gray-600 hover:text-gray-900 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors flex items-center gap-2"
+                title="Back to setup options"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+                </svg>
+                Back
+              </button>
+            )}
+          </div>
         </div>
 
         {error && (
