@@ -910,6 +910,7 @@ function BasicInfoSection({
           tokens={formData.health_conditions || []}
           onTokensChange={(conditions: string[]) => {
             dispatch({ type: 'UPDATE_FIELD', field: 'health_conditions', value: conditions });
+            // Clear "other" field if "Others" is removed
             if (!conditions.includes('Others')) {
               dispatch({ type: 'UPDATE_FIELD', field: 'health_conditions_other', value: '' });
             }
@@ -931,8 +932,8 @@ function BasicInfoSection({
               onChange={(e) =>
                 dispatch({ type: 'UPDATE_FIELD', field: 'health_conditions_other', value: e.target.value })
               }
-              placeholder="Please describe any other health conditions..."
-              rows={2}
+              placeholder="Please describe any other health conditions (e.g., specific diagnosis, medication interactions, etc.)..."
+              rows={3}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
           </div>

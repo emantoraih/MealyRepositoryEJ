@@ -31,6 +31,8 @@ export interface HouseholdMember {
   diet_other?: string; // Custom diet requirements
   allergies?: string[];
   allergies_other?: string; // Custom allergies text
+  health_conditions?: string[];
+  health_conditions_other?: string; // Custom health conditions text
   dislikes?: string[];
   favorites?: string[];
   spice_tolerance?: string;

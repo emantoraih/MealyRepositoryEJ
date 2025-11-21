@@ -84,6 +84,7 @@ export default function HouseholdMemberModal({
       is_picky_eater: false,
       texture_sensitivities: [],
       health_conditions: [],
+      health_conditions_other: '',
       notes: '',
     }
   );
@@ -112,6 +113,7 @@ export default function HouseholdMemberModal({
         is_picky_eater: false,
         texture_sensitivities: [],
         health_conditions: [],
+        health_conditions_other: '',
         notes: '',
       });
     }
@@ -333,13 +335,37 @@ export default function HouseholdMemberModal({
             </p>
             <TokenInput
               tokens={formData.health_conditions || []}
-              onTokensChange={(conditions) =>
-                setFormData({ ...formData, health_conditions: conditions })
-              }
+              onTokensChange={(conditions) => {
+                setFormData({ ...formData, health_conditions: conditions });
+                // Clear "other" field if "Others" is removed
+                if (!conditions.includes('Others')) {
+                  setFormData({ ...formData, health_conditions: conditions, health_conditions_other: '' });
+                } else {
+                  setFormData({ ...formData, health_conditions: conditions });
+                }
+              }}
               suggestions={commonHealthConditions}
               label=""
               placeholder="Add health conditions..."
             />
+            
+            {/* Show custom health conditions text input if "Others" is selected */}
+            {(formData.health_conditions || []).includes('Others') && (
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Please specify other health conditions
+                </label>
+                <textarea
+                  value={formData.health_conditions_other || ''}
+                  onChange={(e) =>
+                    setFormData({ ...formData, health_conditions_other: e.target.value })
+                  }
+                  placeholder="Please describe any other health conditions..."
+                  rows={2}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+              </div>
+            )}
           </div>
 
           {/* Dislikes */}
