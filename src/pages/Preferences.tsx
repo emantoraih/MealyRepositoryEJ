@@ -187,6 +187,7 @@ const commonAllergens = [
 ];
 
 const commonHealthConditions = [
+  'None',
   'Diabetes',
   'Hypertension',
   'Heart Disease',

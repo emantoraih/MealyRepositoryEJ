@@ -29,6 +29,7 @@ const dietOptions = [
 ];
 
 const commonAllergies = [
+  'None',
   'Peanuts',
   'Tree Nuts',
   'Shellfish',
@@ -48,6 +49,7 @@ const commonAllergies = [
 ];
 
 const commonHealthConditions = [
+  'None',
   'Diabetes',
   'Hypertension',
   'Heart Disease',
