@@ -656,11 +656,21 @@ export default function Inventory() {
   };
 
   const handleAddItem = async () => {
-    if (!formData.name.trim() || !mealyUserId) return;
+    if (!formData.name.trim() || !mealyUserId) {
+      setToast({ message: 'Please enter an item name', type: 'error' });
+      return;
+    }
+    
+    // Auto-fill storage location if category is set but storage_location is not
+    if (!formData.storage_location && formData.category) {
+      const suggestedLocation = getDefaultStorageLocation(formData.category);
+      setFormData(prev => ({ ...prev, storage_location: suggestedLocation }));
+    }
     
     // Validate storage location (but allow proceeding if column doesn't exist)
     if (!formData.storage_location) {
       setStorageLocationError('Please select storage location');
+      setToast({ message: 'Please select a storage location', type: 'error' });
       return;
     }
 
