@@ -23,11 +23,13 @@ export default function Modal({ isOpen, onClose, title, children, size = 'md', s
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4">
-        {showCloseButton && (
-          <div className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" onClick={onClose} />
-        )}
+        {/* Always show backdrop, but only make it clickable if showCloseButton is true */}
+        <div 
+          className="fixed inset-0 bg-black bg-opacity-50 transition-opacity" 
+          onClick={showCloseButton ? onClose : undefined}
+        />
 
-        <div className={`relative bg-white rounded-lg shadow-xl w-full ${sizeClasses[size]} transform transition-all`}>
+        <div className={`relative bg-white rounded-lg shadow-xl w-full ${sizeClasses[size]} transform transition-all z-10`}>
           {title && (
             <div className={`flex items-center ${showCloseButton ? 'justify-between' : 'justify-center'} p-4 border-b border-gray-200`}>
               <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
