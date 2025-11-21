@@ -132,6 +132,7 @@ const initialState: PreferencesState = {
     kitchen_equipment: [],
     notification_method: '',
     notification_times: [],
+    phone_number: '',
   },
   householdMembers: [],
   activeSection: 'basic',
@@ -207,7 +208,8 @@ const goalOptions = [
   { value: 'weight_loss', label: 'Weight loss', icon: '⚖️' },
   { value: 'save_time', label: 'Save time', icon: '⏰' },
   { value: 'save_money', label: 'Save money', icon: '💰' },
-  { value: 'learn_cooking', label: 'Learn cooking', icon: '👨‍🍳' },
+  { value: 'reduce_waste', label: 'Reduce food waste', icon: '♻️' },
+  { value: 'manage_health', label: 'Manage health conditions', icon: '🏥' },
 ];
 
 const cookingTimeOptions = [
@@ -978,37 +980,39 @@ function PreferencesSection({ formData, dispatch, cuisineOptions, goalOptions }:
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Why are you joining Mealy?
         </label>
-        <div className="space-y-2">
+        <p className="text-sm text-gray-500 mb-3">
+          Select all that apply (you can choose multiple)
+        </p>
+        <div className="grid grid-cols-2 gap-3">
           {goalOptions.map((goal: any) => {
             const isSelected = (formData.goals || []).includes(goal.value);
             return (
-              <label
+              <button
                 key={goal.value}
+                type="button"
+                onClick={() => {
+                  const current = formData.goals || [];
+                  const updated = isSelected
+                    ? current.filter((g: string) => g !== goal.value)
+                    : [...current, goal.value];
+                  dispatch({ type: 'UPDATE_FIELD', field: 'goals', value: updated });
+                }}
                 className={`
-                  flex items-center gap-3 p-4 border-2 rounded-lg cursor-pointer transition-all
+                  p-4 border-2 rounded-lg transition-all text-left
                   ${isSelected
                     ? 'border-green-500 bg-green-50'
                     : 'border-gray-200 hover:border-gray-300'
                   }
                 `}
               >
-                <input
-                  type="checkbox"
-                  checked={isSelected}
-                  onChange={() => {
-                    const current = formData.goals || [];
-                    const updated = isSelected
-                      ? current.filter((g: string) => g !== goal.value)
-                      : [...current, goal.value];
-                    dispatch({ type: 'UPDATE_FIELD', field: 'goals', value: updated });
-                  }}
-                  className="w-5 h-5"
-                />
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 mb-1">
                   <span className="text-2xl">{goal.icon}</span>
-                  <span className="font-medium text-gray-900">{goal.label}</span>
+                  {isSelected && (
+                    <div className="text-green-600 font-bold">✓</div>
+                  )}
                 </div>
-              </label>
+                <div className="text-sm font-medium text-gray-900">{goal.label}</div>
+              </button>
             );
           })}
         </div>
@@ -1120,19 +1124,29 @@ function KitchenSection({ formData, dispatch, kitchenEquipment }: any) {
 }
 
 function NotificationsSection({ formData, dispatch }: any) {
+  const notificationMethods = [
+    { value: 'email', label: 'Email', icon: '📧' },
+    { value: 'sms', label: 'SMS', icon: '💬' },
+    { value: 'push', label: 'Push', icon: '🔔' },
+    { value: 'none', label: 'None', icon: '🚫' },
+  ];
+
   return (
     <div className="space-y-6">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Notification Method
         </label>
-        <div className="space-y-3">
-          {['email', 'push', 'none'].map((method) => (
+        <p className="text-sm text-gray-500 mb-3">
+          How would you like to receive meal reminders?
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          {notificationMethods.map((method) => (
             <label
-              key={method}
+              key={method.value}
               className={`
-                flex items-center p-4 border-2 rounded-lg cursor-pointer transition-all
-                ${formData.notification_method === method
+                flex items-center justify-center gap-2 p-4 border-2 rounded-lg cursor-pointer transition-all text-center
+                ${formData.notification_method === method.value
                   ? 'border-green-500 bg-green-50'
                   : 'border-gray-200 hover:border-gray-300'
                 }
@@ -1141,17 +1155,39 @@ function NotificationsSection({ formData, dispatch }: any) {
               <input
                 type="radio"
                 name="notificationMethod"
-                value={method}
-                checked={formData.notification_method === method}
+                value={method.value}
+                checked={formData.notification_method === method.value}
                 onChange={(e) =>
                   dispatch({ type: 'UPDATE_FIELD', field: 'notification_method', value: e.target.value })
                 }
                 className="w-4 h-4"
               />
-              <span className="ml-3 text-gray-900 font-medium capitalize">{method}</span>
+              <span className="text-xl">{method.icon}</span>
+              <span className="text-gray-900 font-medium">{method.label}</span>
             </label>
           ))}
         </div>
+        
+        {/* Show phone number input when SMS is selected */}
+        {formData.notification_method === 'sms' && (
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Phone Number <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="tel"
+              value={formData.phone_number || ''}
+              onChange={(e) =>
+                dispatch({ type: 'UPDATE_FIELD', field: 'phone_number', value: e.target.value })
+              }
+              placeholder="+1 (555) 123-4567"
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            />
+            <p className="mt-1 text-sm text-gray-500">
+              Include country code (e.g., +1 for US, +44 for UK)
+            </p>
+          </div>
+        )}
       </div>
 
       <div>
