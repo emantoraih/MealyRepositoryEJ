@@ -49,7 +49,7 @@ export function calculateCompletionScore(
 ): number {
   let score = 0;
 
-  // Essential Info (40 points total)
+  // Essential Info (45 points total)
   if (formData.country) score += 2;
   if (formData.country_live) score += 3;
   // Support both old diet_type (single) and new diet_types (array)
@@ -59,11 +59,15 @@ export function calculateCompletionScore(
   if (formData.allergies && Array.isArray(formData.allergies)) {
     score += 10; // Count even if empty (confirmed no allergies)
   }
+  // Health conditions (optional but adds to completion)
+  if (formData.health_conditions && Array.isArray(formData.health_conditions)) {
+    score += 5; // Count even if empty (confirmed no health conditions)
+  }
   if (formData.favorite_cuisines && formData.favorite_cuisines.length >= 2) {
     score += 10;
   }
 
-  // Goals (10 points)
+  // Goals & Preferences (10 points)
   if (formData.goals && formData.goals.length > 0) {
     score += 10;
   }
