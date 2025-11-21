@@ -57,6 +57,7 @@ const commonHealthConditions = [
   'Food Intolerances',
   'Autoimmune Conditions',
   'Neurological Disorders',
+  'Autism/ADHD',
   'Others',
 ];
 
