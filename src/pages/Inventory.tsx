@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import PrivateNav from '../components/PrivateNav';
@@ -503,48 +503,50 @@ export default function Inventory() {
   const [detectedUnitType, setDetectedUnitType] = useState<string | null>(null);
   const [expandedCategories, setExpandedCategories] = useState<Set<string>>(new Set());
 
-  useEffect(() => {
-    loadInventory();
-  }, [navigate]);
+  // Auto-suggest storage location based on category
+  const getDefaultStorageLocation = (category: string): string => {
+    const categoryLower = category.toLowerCase();
+    if (categoryLower.includes('dairy') || categoryLower.includes('egg')) return 'refrigerator';
+    if (categoryLower.includes('frozen')) return 'freezer';
+    if (categoryLower.includes('pantry')) return 'pantry';
+    if (categoryLower.includes('produce') || categoryLower.includes('vegetable') || categoryLower.includes('fruit')) return 'refrigerator';
+    if (categoryLower.includes('meat') || categoryLower.includes('seafood') || categoryLower.includes('chicken')) return 'refrigerator';
+    if (categoryLower.includes('bakery') || categoryLower.includes('bread')) return 'counter';
+    if (categoryLower.includes('beverage') || categoryLower.includes('drink')) return 'refrigerator';
+    return 'pantry'; // default
+  };
 
-  useEffect(() => {
-    filterAndSearchItems();
-  }, [items, searchQuery, filterType]);
+  // Helper function to filter items with provided data (used during load)
+  const filterAndSearchItemsWithData = useCallback((itemsToFilter: InventoryItem[]) => {
+    let filtered = [...itemsToFilter];
 
-  // Update available units and category when item name changes
-  useEffect(() => {
-    if (formData.name.trim()) {
-      const units = getAvailableUnits(formData.name);
-      const unitType = getUnitTypeForItem(formData.name);
-      setAvailableUnits(units);
-      setDetectedUnitType(unitType);
-      
-      // Auto-select default unit if current unit is not in available units
-      const currentUnit = formData.unit;
-      if (!currentUnit || !units.includes(currentUnit)) {
-        const defaultUnit = getDefaultUnit(formData.name);
-        setFormData(prev => ({ ...prev, unit: defaultUnit }));
-      }
-      
-      // Auto-detect and populate category
-      const detectedCategory = getCategoryForItem(formData.name);
-      if (detectedCategory && !formData.category) {
-        setFormData(prev => ({ ...prev, category: detectedCategory }));
-        // Auto-update storage location based on detected category
-        const defaultStorage = getDefaultStorageLocation(detectedCategory);
-        if (defaultStorage) {
-          setFormData(prev => ({ ...prev, storage_location: defaultStorage }));
-        }
-      }
-    } else {
-      // Reset to all units if name is empty
-      setAvailableUnits(allUnits);
-      setDetectedUnitType(null);
+    if (searchQuery) {
+      filtered = filtered.filter((item) =>
+        item.name.toLowerCase().includes(searchQuery.toLowerCase())
+      );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [formData.name]);
 
-  const loadInventory = async () => {
+    if (filterType === 'expiring') {
+      const today = new Date();
+      const sevenDaysFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+      filtered = filtered.filter((item) => {
+        if (!item.expiry_date) return false;
+        const expiryDate = new Date(item.expiry_date);
+        return expiryDate >= today && expiryDate <= sevenDaysFromNow;
+      });
+    } else if (filterType === 'recent') {
+      const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+      filtered = filtered.filter((item) => new Date(item.created_at) >= threeDaysAgo);
+    }
+
+    setFilteredItems(filtered);
+  }, [searchQuery, filterType]);
+
+  const filterAndSearchItems = useCallback(() => {
+    filterAndSearchItemsWithData(items);
+  }, [items, filterAndSearchItemsWithData]);
+
+  const loadInventory = useCallback(async () => {
     const { data: { session } } = await supabase.auth.getSession();
 
     if (!session) {
@@ -599,50 +601,48 @@ export default function Inventory() {
     }
 
     setLoading(false);
-  };
+  }, [navigate, filterAndSearchItemsWithData]);
 
-  // Helper function to filter items with provided data (used during load)
-  const filterAndSearchItemsWithData = (itemsToFilter: InventoryItem[]) => {
-    let filtered = [...itemsToFilter];
+  useEffect(() => {
+    loadInventory();
+  }, [loadInventory]);
 
-    if (searchQuery) {
-      filtered = filtered.filter((item) =>
-        item.name.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+  useEffect(() => {
+    filterAndSearchItems();
+  }, [filterAndSearchItems]);
+
+  // Update available units and category when item name changes
+  useEffect(() => {
+    if (formData.name.trim()) {
+      const units = getAvailableUnits(formData.name);
+      const unitType = getUnitTypeForItem(formData.name);
+      setAvailableUnits(units);
+      setDetectedUnitType(unitType);
+      
+      // Auto-select default unit if current unit is not in available units
+      const currentUnit = formData.unit;
+      if (!currentUnit || !units.includes(currentUnit)) {
+        const defaultUnit = getDefaultUnit(formData.name);
+        setFormData(prev => ({ ...prev, unit: defaultUnit }));
+      }
+      
+      // Auto-detect and populate category
+      const detectedCategory = getCategoryForItem(formData.name);
+      if (detectedCategory && !formData.category) {
+        setFormData(prev => ({ ...prev, category: detectedCategory }));
+        // Auto-update storage location based on detected category
+        const defaultStorage = getDefaultStorageLocation(detectedCategory);
+        if (defaultStorage) {
+          setFormData(prev => ({ ...prev, storage_location: defaultStorage }));
+        }
+      }
+    } else {
+      // Reset to all units if name is empty
+      setAvailableUnits(allUnits);
+      setDetectedUnitType(null);
     }
-
-    if (filterType === 'expiring') {
-      const today = new Date();
-      const sevenDaysFromNow = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
-      filtered = filtered.filter((item) => {
-        if (!item.expiry_date) return false;
-        const expiryDate = new Date(item.expiry_date);
-        return expiryDate >= today && expiryDate <= sevenDaysFromNow;
-      });
-    } else if (filterType === 'recent') {
-      const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
-      filtered = filtered.filter((item) => new Date(item.created_at) >= threeDaysAgo);
-    }
-
-    setFilteredItems(filtered);
-  };
-
-  const filterAndSearchItems = () => {
-    filterAndSearchItemsWithData(items);
-  };
-
-  // Auto-suggest storage location based on category
-  const getDefaultStorageLocation = (category: string): string => {
-    const categoryLower = category.toLowerCase();
-    if (categoryLower.includes('dairy') || categoryLower.includes('egg')) return 'refrigerator';
-    if (categoryLower.includes('frozen')) return 'freezer';
-    if (categoryLower.includes('pantry')) return 'pantry';
-    if (categoryLower.includes('produce') || categoryLower.includes('vegetable') || categoryLower.includes('fruit')) return 'refrigerator';
-    if (categoryLower.includes('meat') || categoryLower.includes('seafood') || categoryLower.includes('chicken')) return 'refrigerator';
-    if (categoryLower.includes('bakery') || categoryLower.includes('bread')) return 'counter';
-    if (categoryLower.includes('beverage') || categoryLower.includes('drink')) return 'refrigerator';
-    return 'pantry'; // default
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formData.name]);
 
   const handleCategoryChange = (category: string) => {
     // Auto-suggest storage location if not already set
@@ -1339,7 +1339,7 @@ export default function Inventory() {
     let itemsMerged = 0;
 
     // Process groups with duplicates
-    for (const [key, group] of groups.entries()) {
+    for (const [, group] of groups.entries()) {
       if (group.length > 1) {
         // Sort by creation date (keep oldest)
         group.sort((a, b) => 

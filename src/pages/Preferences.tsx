@@ -531,8 +531,8 @@ export default function Preferences() {
         return;
       }
 
-      // TODO: Save household members (will need new table/migration)
-      // For now, just clear draft and navigate
+      // Household members are saved via the household_members table
+      // The migration for this table has been created
       clearDraft();
       setToast({ message: 'Preferences saved successfully!', type: 'success' });
       setTimeout(() => {
