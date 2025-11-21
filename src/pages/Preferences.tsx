@@ -114,6 +114,7 @@ function preferencesReducer(
         formData: action.draft.formData,
         householdMembers: action.draft.householdMembers || [],
         setupType: action.draft.setupType || state.setupType,
+        completedSections: action.draft.completedSections || [],
         hasUnsavedChanges: false,
       };
     default:
@@ -275,8 +276,8 @@ export default function Preferences() {
 
   // Auto-save debounced function
   const autoSave = useCallback(
-    debounce((formData: UserPreferences, householdMembers: HouseholdMember[], setupType: 'quick' | 'detailed' | null) => {
-      saveDraftToLocalStorage(formData, householdMembers, setupType);
+    debounce((formData: UserPreferences, householdMembers: HouseholdMember[], setupType: 'quick' | 'detailed' | null, completedSections: string[]) => {
+      saveDraftToLocalStorage(formData, householdMembers, setupType, completedSections);
       dispatch({ type: 'SET_SAVED', timestamp: new Date() });
       // Show subtle save indicator (optional)
     }, 2000),
@@ -286,12 +287,53 @@ export default function Preferences() {
   // Auto-save effect
   useEffect(() => {
     if (state.hasUnsavedChanges && !state.showSetupChoice) {
-      autoSave(state.formData, state.householdMembers, state.setupType);
+      autoSave(state.formData, state.householdMembers, state.setupType, state.completedSections);
     }
     return () => {
       if (autoSave.cancel) autoSave.cancel();
     };
-  }, [state.formData, state.householdMembers, state.hasUnsavedChanges, state.showSetupChoice, state.setupType, autoSave]);
+  }, [state.formData, state.householdMembers, state.hasUnsavedChanges, state.showSetupChoice, state.setupType, state.completedSections, autoSave]);
+
+  // Helper function to auto-detect completed sections based on form data
+  const detectCompletedSections = (formData: UserPreferences, householdMembers: HouseholdMember[]): string[] => {
+    const completed: string[] = [];
+    
+    // Basic Info section: completed if country, country_live, and either diet or allergies exist
+    if (formData.country && formData.country_live && 
+        ((formData.diet_types && formData.diet_types.length > 0) || 
+         (formData.allergies && formData.allergies.length > 0))) {
+      completed.push('basic');
+    }
+    
+    // Preferences section: completed if favorite_cuisines or goals exist
+    if ((formData.favorite_cuisines && formData.favorite_cuisines.length > 0) ||
+        (formData.goals && formData.goals.length > 0)) {
+      completed.push('preferences');
+    }
+    
+    // Notifications section: completed if notification_method exists
+    if (formData.notification_method) {
+      completed.push('notifications');
+    }
+    
+    // Household section: completed if at least one member exists with name
+    if (householdMembers && householdMembers.length > 0 && 
+        householdMembers.some(m => m.name && m.name.trim().length > 0)) {
+      completed.push('household');
+    }
+    
+    // Time & Budget section: completed if both typical_cooking_time and budget_range exist
+    if (formData.typical_cooking_time && formData.budget_range) {
+      completed.push('time-budget');
+    }
+    
+    // Kitchen section: completed if kitchen_equipment exists and has at least one item
+    if (formData.kitchen_equipment && formData.kitchen_equipment.length > 0) {
+      completed.push('kitchen');
+    }
+    
+    return completed;
+  };
 
   // Load draft on mount
   useEffect(() => {
@@ -300,10 +342,22 @@ export default function Preferences() {
       const hoursSince = (Date.now() - draft.timestamp) / (1000 * 60 * 60);
       if (hoursSince < 72) {
         // 3 days
+        // Auto-detect completed sections if not already in draft
+        const detectedSections = detectCompletedSections(draft.formData, draft.householdMembers || []);
+        const mergedCompletedSections = draft.completedSections 
+          ? [...new Set([...draft.completedSections, ...detectedSections])] // Merge with detected
+          : detectedSections; // Use detected if not in draft
+        
+        // Update draft with merged completed sections
+        const updatedDraft = {
+          ...draft,
+          completedSections: mergedCompletedSections,
+        };
+        
         // If setupType exists in draft, restore it and hide modal
         if (draft.setupType) {
           dispatch({ type: 'SET_SETUP_TYPE', setupType: draft.setupType });
-          dispatch({ type: 'LOAD_DRAFT', draft });
+          dispatch({ type: 'LOAD_DRAFT', draft: updatedDraft });
           dispatch({ type: 'HIDE_SETUP_CHOICE' });
         } else {
           // No setup type selected yet, ask if they want to resume
@@ -311,7 +365,7 @@ export default function Preferences() {
             `We found your draft from ${formatRelativeTime(draft.timestamp)}. Continue where you left off?`
           );
           if (shouldResume) {
-            dispatch({ type: 'LOAD_DRAFT', draft });
+            dispatch({ type: 'LOAD_DRAFT', draft: updatedDraft });
             dispatch({ type: 'HIDE_SETUP_CHOICE' });
           } else {
             clearDraft();

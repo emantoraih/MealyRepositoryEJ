@@ -101,7 +101,7 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
               Detailed Setup
             </h3>
             {quickCompleted ? (
-              <div className="inline-block bg-blue-100 text-blue-700 font-semibold px-3 py-1 rounded-full mb-4 text-sm">~5 minutes</div>
+              <div className="inline-block bg-blue-100 text-blue-700 font-semibold px-3 py-1 rounded-full mb-4 text-sm">~3 minutes</div>
             ) : (
               <div className="text-gray-500 font-semibold mb-4 text-sm">Complete Quick Setup first</div>
             )}
