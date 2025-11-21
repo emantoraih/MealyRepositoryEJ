@@ -320,23 +320,17 @@ export default function Preferences() {
       dispatch({ type: 'COMPLETE_SECTION', section: sectionId });
       
       // Move to next section or close
-      const sections = ['basic', 'household', 'preferences', 'time-budget', 'kitchen', 'notifications'];
-      const currentIndex = sections.indexOf(sectionId);
-      if (currentIndex < sections.length - 1) {
-        // Find next available section based on setup type
-        const nextSection = sections
-          .slice(currentIndex + 1)
-          .find(s => {
-            if (state.setupType === 'quick') {
-              return ['basic', 'preferences', 'notifications'].includes(s);
-            }
-            return true;
-          });
-        if (nextSection) {
-          dispatch({ type: 'SET_ACTIVE_SECTION', section: nextSection });
-        } else {
-          dispatch({ type: 'SET_ACTIVE_SECTION', section: null });
-        }
+      // Get available sections based on setup type
+      const availableSections = state.setupType === 'quick'
+        ? ['basic', 'preferences', 'notifications']
+        : state.setupType === 'detailed'
+        ? ['household', 'time-budget', 'kitchen'] // Only additional sections for detailed
+        : ['basic', 'household', 'preferences', 'time-budget', 'kitchen', 'notifications'];
+      
+      const currentIndex = availableSections.indexOf(sectionId);
+      if (currentIndex < availableSections.length - 1) {
+        const nextSection = availableSections[currentIndex + 1];
+        dispatch({ type: 'SET_ACTIVE_SECTION', section: nextSection });
       } else {
         dispatch({ type: 'SET_ACTIVE_SECTION', section: null });
       }
@@ -352,23 +346,17 @@ export default function Preferences() {
   const handleSaveSection = (sectionId: string) => {
     dispatch({ type: 'COMPLETE_SECTION', section: sectionId });
     // Move to next section or close
-    const sections = ['basic', 'household', 'preferences', 'time-budget', 'kitchen', 'notifications'];
-    const currentIndex = sections.indexOf(sectionId);
-    if (currentIndex < sections.length - 1) {
-      // Find next available section based on setup type
-      const nextSection = sections
-        .slice(currentIndex + 1)
-        .find(s => {
-          if (state.setupType === 'quick') {
-            return ['basic', 'preferences', 'notifications'].includes(s);
-          }
-          return true;
-        });
-      if (nextSection) {
-        dispatch({ type: 'SET_ACTIVE_SECTION', section: nextSection });
-      } else {
-        dispatch({ type: 'SET_ACTIVE_SECTION', section: null });
-      }
+    // Get available sections based on setup type
+    const availableSections = state.setupType === 'quick'
+      ? ['basic', 'preferences', 'notifications']
+      : state.setupType === 'detailed'
+      ? ['household', 'time-budget', 'kitchen'] // Only additional sections for detailed
+      : ['basic', 'household', 'preferences', 'time-budget', 'kitchen', 'notifications'];
+    
+    const currentIndex = availableSections.indexOf(sectionId);
+    if (currentIndex < availableSections.length - 1) {
+      const nextSection = availableSections[currentIndex + 1];
+      dispatch({ type: 'SET_ACTIVE_SECTION', section: nextSection });
     } else {
       dispatch({ type: 'SET_ACTIVE_SECTION', section: null });
     }
@@ -488,10 +476,14 @@ export default function Preferences() {
         {/* Header with Progress */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold text-gray-900 mb-2">
-            Tell us about yourself
+            {state.setupType === 'detailed' 
+              ? 'Complete Your Profile Setup'
+              : 'Tell us about yourself'}
           </h1>
           <p className="text-lg text-gray-600">
-            Help us personalize your Mealy experience
+            {state.setupType === 'detailed'
+              ? 'Add additional details to unlock premium features and get better recommendations'
+              : 'Help us personalize your Mealy experience'}
           </p>
         </div>
 
@@ -510,6 +502,12 @@ export default function Preferences() {
                 // Quick setup: only show basic, preferences, notifications
                 if (state.setupType === 'quick') {
                   return ['basic', 'preferences', 'notifications'].includes(section.id);
+                }
+                // Detailed setup: only show additional sections NOT in quick setup
+                // (household, time-budget, kitchen)
+                // Don't repeat basic, preferences, notifications that were already in quick
+                if (state.setupType === 'detailed') {
+                  return ['household', 'time-budget', 'kitchen'].includes(section.id);
                 }
                 return true;
               })
