@@ -589,14 +589,21 @@ export default function Inventory() {
       console.error('Error loading inventory:', error);
       setToast({ message: 'Failed to load inventory', type: 'error' });
     } else {
-      setItems(inventoryData || []);
+      const loadedItems = inventoryData || [];
+      setItems(loadedItems);
+      // Apply filters immediately to update displayed items
+      // Use setTimeout to ensure state has updated
+      setTimeout(() => {
+        filterAndSearchItemsWithData(loadedItems);
+      }, 0);
     }
 
     setLoading(false);
   };
 
-  const filterAndSearchItems = () => {
-    let filtered = [...items];
+  // Helper function to filter items with provided data (used during load)
+  const filterAndSearchItemsWithData = (itemsToFilter: InventoryItem[]) => {
+    let filtered = [...itemsToFilter];
 
     if (searchQuery) {
       filtered = filtered.filter((item) =>
@@ -618,6 +625,10 @@ export default function Inventory() {
     }
 
     setFilteredItems(filtered);
+  };
+
+  const filterAndSearchItems = () => {
+    filterAndSearchItemsWithData(items);
   };
 
   // Auto-suggest storage location based on category
