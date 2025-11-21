@@ -128,6 +128,8 @@ const initialState: PreferencesState = {
     diet_other: '',
     allergies: [],
     allergies_other: '',
+    health_conditions: [],
+    health_conditions_other: '',
     favorite_cuisines: [],
     goals: [],
     typical_cooking_time: '',
@@ -180,6 +182,19 @@ const commonAllergens = [
   'Lupin',
   'Mollusks',
   'Crustaceans',
+  'Others',
+];
+
+const commonHealthConditions = [
+  'Diabetes',
+  'Hypertension',
+  'Heart Disease',
+  'High Cholesterol',
+  'Kidney Disease',
+  'Gut Disorders',
+  'Food Intolerances',
+  'Autoimmune Conditions',
+  'Neurological Disorders',
   'Others',
 ];
 
@@ -474,7 +489,7 @@ export default function Preferences() {
   );
 
   const sections = [
-    { id: 'basic', title: 'Essential Info', icon: '🍽️', required: true },
+    { id: 'basic', title: 'Your Essential Info', icon: '🍽️', required: true },
     { id: 'household', title: 'Household Members', icon: '👥', required: false },
     { id: 'preferences', title: 'Your Preferences', icon: '❤️', required: false },
     { id: 'time-budget', title: 'Time & Budget', icon: '⏰💰', required: false },
@@ -676,6 +691,7 @@ function renderSection(
           dispatch={dispatch}
           dietOptions={dietOptions}
           commonAllergens={commonAllergens}
+          commonHealthConditions={commonHealthConditions}
           onSaveSection={handlers.handleSaveSection}
           sectionId={handlers.sectionId}
         />
@@ -731,6 +747,7 @@ function BasicInfoSection({
   dispatch,
   dietOptions,
   commonAllergens,
+  commonHealthConditions,
   onSaveSection,
   sectionId,
 }: any) {
@@ -785,7 +802,7 @@ function BasicInfoSection({
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          What's your diet? 🍽️ <span className="text-gray-500 text-xs">(Select all that apply)</span>
+          Your Diet Preferences 🍽️ <span className="text-gray-500 text-xs">(Select all that apply)</span>
         </label>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3 mb-4">
           {dietOptions.map((option: any) => {
@@ -834,7 +851,7 @@ function BasicInfoSection({
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Any food allergies? ⚠️
+          Your Food Allergies ⚠️
         </label>
         <p className="text-sm text-gray-500 mb-3">
           Select common allergens or type your own
@@ -860,6 +877,46 @@ function BasicInfoSection({
                 dispatch({ type: 'UPDATE_FIELD', field: 'allergies_other', value: e.target.value })
               }
               placeholder="Please describe any other allergies..."
+              rows={2}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            />
+          </div>
+        )}
+      </div>
+
+      <div>
+        <label className="block text-sm font-medium text-gray-700 mb-2">
+          Your Health Conditions (Optional) 🏥
+        </label>
+        <p className="text-sm text-gray-500 mb-3">
+          Select any health conditions that may affect meal planning
+        </p>
+        <TokenInput
+          tokens={formData.health_conditions || []}
+          onTokensChange={(conditions: string[]) => {
+            dispatch({ type: 'UPDATE_FIELD', field: 'health_conditions', value: conditions });
+            if (!conditions.includes('Others')) {
+              dispatch({ type: 'UPDATE_FIELD', field: 'health_conditions_other', value: '' });
+            }
+          }}
+          suggestions={commonHealthConditions}
+          label=""
+          helperText=""
+          placeholder="Select health conditions or type custom ones"
+        />
+        
+        {/* "Others" text input for health conditions */}
+        {(formData.health_conditions || []).includes('Others') && (
+          <div className="mt-4">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Please specify other health conditions
+            </label>
+            <textarea
+              value={formData.health_conditions_other || ''}
+              onChange={(e) =>
+                dispatch({ type: 'UPDATE_FIELD', field: 'health_conditions_other', value: e.target.value })
+              }
+              placeholder="Please describe any other health conditions..."
               rows={2}
               className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
             />
@@ -977,10 +1034,10 @@ function PreferencesSection({ formData, dispatch, cuisineOptions, goalOptions }:
     <div className="space-y-6">
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Favorite Cuisines
+          Your Favorite Cuisines 🌍
         </label>
         <p className="text-sm text-gray-600 mb-3">
-          Select as many as you like! We'll learn your favorites over time. 🌍
+          Select as many as you like! We'll learn your favorites over time.
         </p>
         <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
           {cuisineOptions.map((cuisine: string) => {
@@ -1020,7 +1077,7 @@ function PreferencesSection({ formData, dispatch, cuisineOptions, goalOptions }:
 
       <div>
         <label className="block text-sm font-medium text-gray-700 mb-2">
-          Why are you joining Mealy?
+          Your Goals: Why are you joining Mealy? 🎯
         </label>
         <p className="text-sm text-gray-500 mb-3">
           Select all that apply (you can choose multiple)

@@ -53,11 +53,10 @@ const commonHealthConditions = [
   'Heart Disease',
   'High Cholesterol',
   'Kidney Disease',
-  'Crohn\'s Disease',
-  'Irritable Bowel Syndrome (IBS)',
-  'Celiac Disease',
+  'Gut Disorders',
   'Food Intolerances',
   'Autoimmune Conditions',
+  'Neurological Disorders',
   'Others',
 ];
 
@@ -457,10 +456,13 @@ export default function HouseholdMemberModal({
           {/* Notes */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Additional Notes (Optional)
+              Additional Notes (Optional) 📝
             </label>
             <p className="text-sm text-gray-500 mb-2">
               Any other important information about this household member
+            </p>
+            <p className="text-xs text-green-600 mb-2 bg-green-50 p-2 rounded">
+              💡 This information will be used by our smart AI to tailor personalized meal planning and recipe suggestions.
             </p>
             <textarea
               value={formData.notes || ''}

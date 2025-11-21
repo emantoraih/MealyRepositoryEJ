@@ -10,6 +10,8 @@ export interface UserPreferences {
   diet_type?: string; // Legacy support
   allergies?: string[];
   allergies_other?: string;
+  health_conditions?: string[]; // Primary user's health conditions
+  health_conditions_other?: string;
   favorite_cuisines?: string[];
   goals?: string[];
   typical_cooking_time?: string;
