@@ -32,16 +32,19 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
           <div className="text-green-600 font-semibold mb-4">~2 minutes</div>
           
           <div className="text-left space-y-2 mb-6">
-            <p className="text-gray-700 font-medium">Just the essentials:</p>
+            <p className="text-gray-700 font-medium">Includes:</p>
             <ul className="space-y-1 text-gray-600">
               <li className="flex items-center gap-2">
-                <span className="text-green-500">✓</span> Dietary preferences
+                <span className="text-green-500">✓</span> Essential info (location, diet, allergies)
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-green-500">✓</span> Food allergies
+                <span className="text-green-500">✓</span> Cuisine preferences
               </li>
               <li className="flex items-center gap-2">
-                <span className="text-green-500">✓</span> Favorite cuisines
+                <span className="text-green-500">✓</span> Why joining Mealy
+              </li>
+              <li className="flex items-center gap-2">
+                <span className="text-green-500">✓</span> Notification settings
               </li>
             </ul>
           </div>
@@ -92,20 +95,17 @@ export default function SetupChoice({ isOpen, onSelect, quickCompleted = false }
           
           <div className="text-left space-y-2 mb-6">
             <p className="text-gray-700 font-medium">
-              {quickCompleted ? 'Everything above, plus:' : 'Additional details (available after Quick Setup):'}
+              {quickCompleted ? 'Additional details (after Quick Setup):' : 'Additional details (available after Quick Setup):'}
             </p>
             <ul className="space-y-1 text-gray-600">
               <li className="flex items-center gap-2">
-                <span className="text-green-500">✓</span> Household members
+                <span className="text-green-500">✓</span> Household members (with health conditions)
               </li>
               <li className="flex items-center gap-2">
                 <span className="text-green-500">✓</span> Time & budget preferences
               </li>
               <li className="flex items-center gap-2">
                 <span className="text-green-500">✓</span> Kitchen equipment
-              </li>
-              <li className="flex items-center gap-2">
-                <span className="text-green-500">✓</span> Notifications
               </li>
             </ul>
           </div>
