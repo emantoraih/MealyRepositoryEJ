@@ -14,9 +14,18 @@ const dietOptions = [
   { value: 'vegan', label: 'Vegan', icon: '🌱' },
   { value: 'vegetarian', label: 'Vegetarian', icon: '🥗' },
   { value: 'pescatarian', label: 'Pescatarian', icon: '🐟' },
-  { value: 'kosher', label: 'Kosher', icon: '✡️' },
+  { value: 'halal', label: 'Halal', icon: '☪️' },
+  { value: 'kosher', label: 'Kosher', icon: '🥖' },
   { value: 'gluten-free', label: 'Gluten-Free', icon: '🌾' },
+  { value: 'keto', label: 'Keto', icon: '🥑' },
+  { value: 'paleo', label: 'Paleo', icon: '🦴' },
+  { value: 'dairy-free', label: 'Dairy-Free', icon: '🥛' },
+  { value: 'low-carb', label: 'Low-Carb', icon: '🍞' },
+  { value: 'diabetic', label: 'Diabetic-Friendly', icon: '💉' },
+  { value: 'heart-healthy', label: 'Heart-Healthy', icon: '❤️' },
+  { value: 'raw', label: 'Raw Food', icon: '🥒' },
   { value: 'no-restrictions', label: 'No Restrictions', icon: '🍽️' },
+  { value: 'others', label: 'Others', icon: '➕' },
 ];
 
 const commonAllergies = [
@@ -28,6 +37,28 @@ const commonAllergies = [
   'Soy',
   'Wheat',
   'Fish',
+  'Sesame',
+  'Mustard',
+  'Sulfites',
+  'Celery',
+  'Lupin',
+  'Mollusks',
+  'Crustaceans',
+  'Others',
+];
+
+const commonHealthConditions = [
+  'Diabetes',
+  'Hypertension',
+  'Heart Disease',
+  'High Cholesterol',
+  'Kidney Disease',
+  'Crohn\'s Disease',
+  'Irritable Bowel Syndrome (IBS)',
+  'Celiac Disease',
+  'Food Intolerances',
+  'Autoimmune Conditions',
+  'Others',
 ];
 
 export default function HouseholdMemberModal({
@@ -41,12 +72,16 @@ export default function HouseholdMemberModal({
       name: '',
       type: 'adult',
       diet_type: undefined,
+      diet_other: '',
       allergies: [],
+      allergies_other: '',
       dislikes: [],
       favorites: [],
       spice_tolerance: 'medium',
       is_picky_eater: false,
       texture_sensitivities: [],
+      health_conditions: [],
+      notes: '',
     }
   );
 
@@ -116,41 +151,116 @@ export default function HouseholdMemberModal({
           {/* Dietary Preferences */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
-              Diet Type (Optional)
+              Diet Type (Optional) <span className="text-gray-500 text-xs">(Select one)</span>
             </label>
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               {dietOptions.map((option) => (
                 <button
                   key={option.value}
                   type="button"
-                  onClick={() =>
-                    setFormData({ ...formData, diet_type: option.value })
-                  }
+                  onClick={() => {
+                    if (option.value === 'others') {
+                      // If "Others" is selected, keep it selected and show text input
+                      setFormData({ ...formData, diet_type: 'others' });
+                    } else if (option.value === 'no-restrictions') {
+                      // Clear "others" text if no-restrictions selected
+                      setFormData({ ...formData, diet_type: 'no-restrictions', diet_other: '' });
+                    } else {
+                      // Clear "others" text if different option selected
+                      setFormData({ ...formData, diet_type: option.value, diet_other: '' });
+                    }
+                  }}
                   className={`
-                    p-3 rounded-lg border-2 transition-all
+                    p-4 rounded-lg border-2 transition-all text-left
                     ${formData.diet_type === option.value
                       ? 'border-green-500 bg-green-50'
                       : 'border-gray-200 hover:border-gray-300'
                     }
                   `}
                 >
-                  <div className="text-2xl mb-1">{option.icon}</div>
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-2xl">{option.icon}</span>
+                    {formData.diet_type === option.value && (
+                      <span className="text-green-600 font-bold">✓</span>
+                    )}
+                  </div>
                   <div className="text-sm font-medium">{option.label}</div>
                 </button>
               ))}
             </div>
+            
+            {/* Show "Others" text input when "Others" diet is selected */}
+            {formData.diet_type === 'others' && (
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Please specify other dietary requirements
+                </label>
+                <textarea
+                  value={formData.diet_other || ''}
+                  onChange={(e) =>
+                    setFormData({ ...formData, diet_other: e.target.value })
+                  }
+                  placeholder="Please describe any other dietary requirements or restrictions..."
+                  rows={3}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+              </div>
+            )}
           </div>
 
           {/* Allergies */}
           <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Allergies ⚠️
+            </label>
+            <p className="text-sm text-gray-500 mb-3">
+              Select common allergens or type your own
+            </p>
             <TokenInput
               tokens={formData.allergies || []}
               onTokensChange={(allergies) =>
                 setFormData({ ...formData, allergies })
               }
               suggestions={commonAllergies}
-              label="Allergies"
+              label=""
               placeholder="Add allergies..."
+            />
+            
+            {/* Show custom allergies text input if "Others" is in allergies */}
+            {(formData.allergies || []).includes('Others') && (
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Please specify other allergies
+                </label>
+                <textarea
+                  value={formData.allergies_other || ''}
+                  onChange={(e) =>
+                    setFormData({ ...formData, allergies_other: e.target.value })
+                  }
+                  placeholder="Please describe any other allergies..."
+                  rows={2}
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Health Conditions */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Health Conditions 🏥 <span className="text-gray-500 text-xs">(Optional)</span>
+            </label>
+            <p className="text-sm text-gray-500 mb-3">
+              Select any health conditions that may affect meal planning
+            </p>
+            <TokenInput
+              tokens={formData.health_conditions || []}
+              onTokensChange={(conditions) =>
+                setFormData({ ...formData, health_conditions: conditions })
+              }
+              suggestions={commonHealthConditions}
+              label=""
+              placeholder="Add health conditions..."
             />
           </div>
 
@@ -266,6 +376,25 @@ export default function HouseholdMemberModal({
                 </div>
               </div>
             )}
+          </div>
+
+          {/* Notes */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Additional Notes (Optional)
+            </label>
+            <p className="text-sm text-gray-500 mb-2">
+              Any other important information about this household member
+            </p>
+            <textarea
+              value={formData.notes || ''}
+              onChange={(e) =>
+                setFormData({ ...formData, notes: e.target.value })
+              }
+              placeholder="e.g., prefers organic food, avoids processed foods, etc."
+              rows={3}
+              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent"
+            />
           </div>
         </div>
 

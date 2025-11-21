@@ -25,11 +25,16 @@ export interface HouseholdMember {
   name: string;
   type: 'adult' | 'child' | 'teen';
   diet_type?: string;
+  diet_other?: string; // Custom diet requirements
   allergies?: string[];
+  allergies_other?: string; // Custom allergies text
   dislikes?: string[];
   favorites?: string[];
   spice_tolerance?: string;
   is_picky_eater?: boolean;
+  texture_sensitivities?: string[];
+  health_conditions?: string[]; // Health conditions per member
+  notes?: string;
 }
 
 /**
