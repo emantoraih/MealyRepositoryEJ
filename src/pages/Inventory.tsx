@@ -1080,8 +1080,10 @@ export default function Inventory() {
 
   // Handle user confirmation after reviewing items
   const handleVoiceReviewConfirm = async (items: ParsedItem[]) => {
-    setShowVoiceReview(false);
+    // Save items first (this already calls loadInventory at the end)
     await handleSaveVoiceItems(items);
+    // Close modal after saving completes
+    setShowVoiceReview(false);
   };
 
   // Handle back button from review table
